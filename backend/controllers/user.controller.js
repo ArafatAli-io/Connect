@@ -136,16 +136,40 @@ export const logout = async (req, res) => {
 export const getProfile = async (req, res) => {
   try {
     const userId = req.params.id;
-    let user = await User.findById(userId).select("-password");
+
+    const user = await User.findById(userId)
+      .select("-password")
+      .populate({
+        path: "posts",
+        options: { sort: { createdAt: -1 } }
+      })
+      .populate({
+        path: "followers",
+        select: "username profilePicture"
+      })
+      .populate({
+        path: "following",
+        select: "username profilePicture"
+      });
+
+    if (!user) {
+      return res.status(404).json({
+        message: "User not found",
+        success: false
+      });
+    }
+
     return res.status(200).json({
       user,
-      success: true,
+      success: true
     });
+
   } catch (error) {
-    console.log(error);
+    console.log("Get Profile Error:", error);
+
     return res.status(500).json({
-      message: error.message || "Internal server error.",
-      success: false,
+      message: error.message || "Internal server error",
+      success: false
     });
   }
 };

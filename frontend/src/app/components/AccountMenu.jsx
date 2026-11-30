@@ -15,6 +15,7 @@ const AccountMenu = () => {
     const router = useRouter();
     const { user } = useSelector((state) => state.auth);
     const dispatch = useDispatch();
+    
 
     const menu = [
         { icon: <LogOut />, text: "Logout" },
@@ -53,12 +54,23 @@ const logoutHandler = async () => {
         if (textType == 'Logout' || textType == "SwitchUser") logoutHandler();
     }
 
+    const handleNavigation = (text) => {
+    switch (text) {
+        case "Profile":
+        if (user?._id) {
+          router.push(`/profile/${user._id}`);
+        }
+        break;
 
+        default:
+        break;
+    }
+}
 
     return (
         <div className='border-gray-200 border min-w-[15vw] p-5 rounded-md mt-5'>
 
-            <div className='flex justify-start items-center gap-2 pb-2'>
+            <div onClick={() => handleNavigation("Profile")}  className='flex justify-start items-center gap-2 pb-2'>
                 <Avatar>
                     <AvatarImage src={user?.profilePicture} alt="ProfilePicture" />
                     <AvatarFallback>CN</AvatarFallback>

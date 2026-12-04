@@ -10,6 +10,8 @@ import {
   Settings,
   Clapperboard,
   Tags,
+  MessageCircle,
+  Heart,
 } from "lucide-react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -207,73 +209,92 @@ const Profile = () => {
         </div>
 
         {/* SAVED POSTS */}
-{actionTab === 'saved' && isLoggedInUserProfile && (
-
-  <div className="grid grid-cols-3 gap-1">
-
-    {savedPosts.length > 0 ? (
-      savedPosts.map((post) => (
-        <div key={post._id} className="aspect-square overflow-hidden cursor-pointer">
-
-          <img
-            src={post.image}
-            alt="Saved post"
-            className="w-full h-full object-cover"
-          />
-
-        </div>
-      ))
-    ) : (
-      <div className="col-span-3 flex flex-col items-center justify-center py-20">
-
-        <Bookmark size={35} strokeWidth={1.5} />
-
-        <h2 className="text-xl font-semibold mt-4">
-          No Saved Posts
-        </h2>
-
-        <p className="text-sm text-gray-500 mt-2">
-          Posts you save will appear here.
-        </p>
-
-      </div>
-    )}
-
-  </div>
-
-)}
-
-        
-        {/* POSTS GRID */}
-        {actionTab === "posts" && (
-          <div className="mx-4 grid grid-cols-3 gap-1 sm:gap-4">
-            {posts.length > 0 ? (
-              posts.map((post, index) => (
+        {actionTab === "saved" && isLoggedInUserProfile && (
+          <div className="grid grid-cols-3 gap-1">
+            {savedPosts.length > 0 ? (
+              savedPosts.map((post) => (
                 <div
-                  key={post._id || index}
-                  className="aspect-square bg-gray-100 overflow-hidden"
+                  key={post._id}
+                  className="aspect-square overflow-hidden cursor-pointer"
                 >
-                  {post.image || post.postImage ? (
-                    <img
-                      src={post.image || post.postImage}
-                      alt="User post"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="flex items-center justify-center h-full text-gray-500 text-xs">
-                      No image
-                    </div>
-                  )}
+                  <img
+                    src={post.image}
+                    alt="Saved post"
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               ))
             ) : (
-              <div className="col-span-3 flex flex-col items-center py-16 gap-3">
-                <Grid3X3 size={32} />
-                <h2 className="text-xl font-semibold">No Posts Yet</h2>
+              <div className="col-span-3 flex flex-col items-center justify-center py-20">
+                <Bookmark size={35} strokeWidth={1.5} />
+
+                <h2 className="text-xl font-semibold mt-4">No Saved Posts</h2>
+
+                <p className="text-sm text-gray-500 mt-2">
+                  Posts you save will appear here.
+                </p>
               </div>
             )}
           </div>
         )}
+
+        
+
+{/* POSTS GRID */}
+{actionTab === "posts" && (
+  <div className="mx-4 grid grid-cols-3 gap-1 sm:gap-4">
+    {posts.length > 0 ? (
+      posts.map((post, index) => (
+        <div
+          key={post._id || index}
+          className="group relative aspect-square bg-gray-100 overflow-hidden cursor-pointer"
+        >
+          {/* POST IMAGE */}
+          {post.image || post.postImage ? (
+            <img
+              src={post.image || post.postImage}
+              alt="User post"
+              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+            />
+          ) : (
+            <div className="flex items-center justify-center h-full text-gray-500 text-xs">
+              No image
+            </div>
+          )}
+
+          {/* HOVER OVERLAY */}
+          <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-center justify-center">
+            <div className="flex items-center gap-6 text-white">
+
+              {/* LIKES */}
+<div className="flex items-center gap-2 bg-gray-700/80 px-3 py-2 rounded-full">
+  <Heart size={20} fill="white" stroke="white" />
+  <span className="font-semibold text-white text-sm">
+    {post.likes?.length ?? post.likesCount ?? 0}
+  </span>
+</div>
+
+{/* COMMENTS */}
+<div className="flex items-center gap-2 bg-gray-700/80 px-3 py-2 rounded-full">
+  <MessageCircle size={20} fill="white" stroke="white" />
+  <span className="font-semibold text-white text-sm">
+    {post.comments?.length ?? post.commentsCount ?? 0}
+  </span>
+</div>
+            </div>
+          </div>
+        </div>
+      ))
+    ) : (
+      <div className="col-span-3 flex flex-col items-center py-16 gap-3">
+        <Grid3X3 size={32} />
+        <h2 className="text-xl font-semibold">No Posts Yet</h2>
+      </div>
+    )}
+  </div>
+)}
+
+
 
         {/* REELS GRID */}
         {actionTab === "reels" && (
@@ -322,7 +343,6 @@ const Profile = () => {
             )}
           </div>
         )}
-
       </div>
     </main>
   );

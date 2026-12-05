@@ -116,69 +116,103 @@ export const getUserPost = async (req, res) => {
   }
 };
 
-export const likePost = async (req, res) => {
-  try {
-    const likedBy_Id = req.id;
-    const postId = req.params.id;
-    const post = await Post.findById(postId);
-    if (!post) {
-      return res.status(404).json({
-        message: "Post not found",
-        success: false,
-      });
+export const likePost = async(req, res)=>{
+    try {
+        const likedBy_Id = req.id;
+        const postId = req.params.id;
+        const post = await Post.findById(postId);
+        if(!post){
+            return res.status(404).json({
+                message:'Post not found',
+                success:false
+            });
+        }
+
+        //like Logic 
+        await post.updateOne({$addToSet:{likes:likedBy_Id}});
+        await post.save();
+
+        // // implent socket io for real time notification
+        // const user = await User.findById(likedBy_Id).select('username profilePicture');
+        // const postOwnerId = post.author.toString();
+        // if(postOwnerId !== likedBy_Id){
+        //     //emit a notification
+        //     const notification = {
+        //         type:'like',
+        //         userId:likedBy_Id,
+        //         userDetails:user,
+        //         postId,
+        //         message:'Someone like your post',
+        //         timestamp: new Date().toISOString()
+        //     };
+        //     const postOwnerSocketId = getReceiverSocketId(postOwnerId);
+        //     io.to(postOwnerSocketId).emit('notification', notification);
+        // };
+
+
+        return res.status(200).json({
+            message:'Post liked successfully',
+            success:true
+        });
+
+    } catch (error) {
+        // console.log(error);
+        console.error('Error in likePost:', error);
+        return res.status(500).json({
+          message: 'Failed to like post',
+          success: false
+        });
     }
-
-    // like logic
-    await post.updateOne({ $addToSet: { likedBy_Id } });
-    await post.save();
-
-    //implement socket io for real time notification
-
-    return res.status(200).json({
-      message: "Post liked successfully",
-      success: true,
-    });
-  } catch (error) {
-    // console.log(error)
-    console.error("Error in likePost:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to like post",
-    });
-  }
 };
 
-export const disLikePost = async (req, res) => {
-  try {
-    const likedBy_Id = req.id;
-    const postId = req.params.id;
-    const post = await Post.findById(postId);
-    if (!post) {
-      return res.status(404).json({
-        message: "Post not found",
-        success: false,
-      });
+export const disLikePost = async(req, res)=>{
+    try {
+        const likedBy_Id = req.id;
+        const postId = req.params.id;
+        const post = await Post.findById(postId);
+        if(!post){
+            return res.status(404).json({
+                message:'Post not found',
+                success:false
+            });
+        }
+
+        //dislike Logic 
+        await post.updateOne({$pull:{likes:likedBy_Id}});
+        await post.save();
+
+        // // implent socket io for real time notification
+        // const user = await User.findById(likedBy_Id).select('username profilePicture');
+        // const postOwnerId = post.author.toString();
+        // if(postOwnerId !== likedBy_Id){
+        //     //emit a notification
+        //     const notification = {
+        //         type:'dislike',
+        //         userId:likedBy_Id,
+        //         userDetails:user,
+        //         postId,
+        //         message:'disliked your post',
+        //         timestamp: new Date().toISOString()
+        //     };
+        //     const postOwnerSocketId = getReceiverSocketId(postOwnerId);
+        //     io.to(postOwnerSocketId).emit('notification', notification);
+        // };
+
+        return res.status(200).json({
+            message:'Post disliked successfully',
+            success:true
+        });
+
+    } catch (error) {
+        // console.log(error);
+        console.error('Error in dislikePost:', error);
+        return res.status(500).json({
+          message: 'Failed to like post',
+          success: false
+        });
     }
-
-    // disLike logic
-    await post.updateOne({ $pull: { likedBy_Id } });
-    await post.save();
-
-    //implement socket io for real time notification
-
-    return res.status(200).json({
-      message: "Post Disliked successfully",
-      success: true,
-    });
-  } catch (error) {
-    // console.log(error)
-    console.error("Error in disLikePost:", error);
-    return res.status(500).json({
-      success: false,
-      message: "Failed to like dispost",
-    });
-  }
 };
+
 
 export const addComment = async (req, res) => {
   try {
